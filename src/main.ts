@@ -3,7 +3,17 @@ import { verwerkBestanden, type InvoerBestand } from "./batch";
 import { berekenTotalen, btwSamenvatting, type Factuur, type ParseFout } from "./parser";
 import { csvBytes, maakXlsx } from "./export";
 import { bundelZipNaam, maakPdfBundelZip } from "./pdfbundle";
-import { applyFileLimit, resolveFreemium } from "./config";
+import { exportToegestaan, resolveFreemium } from "./config";
+import {
+  bewaarPas,
+  controleerOpgeslagenPas,
+  isVerlopen,
+  MELDINGEN,
+  pasLabel,
+  valideerSleutel,
+  wisPas,
+  type OpgeslagenPas,
+} from "./license";
 
 export const DEMO_BESTANDEN = [
   "01_BE_Proximus_met_pdf.xml",
@@ -18,6 +28,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 let facturen: Factuur[] = [];
 let fouten: ParseFout[] = [];
 let invoer: InvoerBestand[] = [];
+let pas: OpgeslagenPas | null = null;
 
 const freemium = resolveFreemium(window.location.search);
 
@@ -45,11 +56,46 @@ function setStatus(s: string) {
   $("status").textContent = s;
 }
 
+function heeftGeldigePas(): boolean {
+  return !!pas && !isVerlopen(pas.expires_at);
+}
+
+/** Is de export voor de huidige bundel geblokkeerd door het freemium-hek? */
+function exportGeblokkeerd(): boolean {
+  return !exportToegestaan(facturen.length, heeftGeldigePas(), freemium);
+}
+
+function renderPas() {
+  const badge = $("pasBadge");
+  const tekst = $("pasTekst");
+  if (heeftGeldigePas() && pas) {
+    badge.hidden = false;
+    tekst.textContent = pasLabel(pas);
+  } else {
+    badge.hidden = true;
+    tekst.textContent = "";
+  }
+  $("licentieLinkWrap").hidden = heeftGeldigePas();
+}
+
+function renderHek() {
+  const geblokkeerd = exportGeblokkeerd();
+  $("betaalkaart").hidden = !geblokkeerd;
+  for (const id of ["xlsxBtn", "csvBtn", "zipBtn"]) {
+    const b = $<HTMLButtonElement>(id);
+    b.disabled = facturen.length === 0 || geblokkeerd;
+    if (geblokkeerd) b.title = "Beschikbaar met een geldige licentiesleutel voor meer dan 3 facturen.";
+    else b.removeAttribute("title");
+  }
+}
+
 function render() {
   const sec = $("resultaat");
+  renderPas();
   if (!facturen.length && !fouten.length) {
     sec.hidden = true;
     $("resetBtn").hidden = invoer.length === 0;
+    $("betaalkaart").hidden = true;
     return;
   }
   sec.hidden = false;
@@ -153,23 +199,13 @@ function render() {
     fl.appendChild(li);
   }
 
-  const geen = facturen.length === 0;
-  $<HTMLButtonElement>("xlsxBtn").disabled = geen;
-  $<HTMLButtonElement>("csvBtn").disabled = geen;
-  $<HTMLButtonElement>("zipBtn").disabled = geen;
+  renderHek();
 }
 
 async function verwerk() {
-  const { accepted, skipped } = applyFileLimit(invoer, freemium);
-  const notice = $("limitNotice");
-  if (skipped.length) {
-    notice.hidden = false;
-    notice.textContent = `Gratis versie: maximaal ${freemium.limit} bestanden per bundel. ${skipped.length} bestand(en) niet verwerkt.`;
-  } else {
-    notice.hidden = true;
-  }
+  $("limitNotice").hidden = true;
   setStatus("Bezig met verwerken…");
-  const r = await verwerkBestanden(accepted);
+  const r = await verwerkBestanden(invoer);
   facturen = r.facturen;
   fouten = r.fouten;
   setStatus(`${r.aantalXml} XML-bestand(en) verwerkt: ${facturen.length} geldig, ${fouten.length} fout.`);
@@ -192,6 +228,99 @@ async function laadDemo() {
     invoer.push({ naam, data: new Uint8Array(await res.arrayBuffer()) });
   }
   await verwerk();
+}
+
+function toonLicentieMelding(tekst: string, soort: "ok" | "fout") {
+  for (const id of ["licentieMelding", "licentieMeldingLos"]) {
+    const el = $(id);
+    el.hidden = false;
+    el.textContent = tekst;
+    el.className = "licentie-melding " + (soort === "ok" ? "melding-ok" : "melding-fout");
+  }
+}
+
+function verbergLicentieMeldingen() {
+  $("licentieMelding").hidden = true;
+  $("licentieMeldingLos").hidden = true;
+}
+
+let bezigMetActiveren = false;
+
+async function activeerSleutel(inputId: string) {
+  if (bezigMetActiveren) return;
+  const input = $<HTMLInputElement>(inputId);
+  bezigMetActiveren = true;
+  const knoppen = document.querySelectorAll<HTMLButtonElement>(".activeer-btn");
+  knoppen.forEach((k) => (k.disabled = true));
+  toonLicentieMelding("Sleutel controleren…", "ok");
+  try {
+    const r = await valideerSleutel(input.value);
+    if (r.ok) {
+      pas = r.pas;
+      bewaarPas(r.pas);
+      toonLicentieMelding(MELDINGEN.ok, "ok");
+      $("licentiePaneel").hidden = true;
+      render();
+    } else {
+      toonLicentieMelding(r.melding, "fout");
+    }
+  } finally {
+    bezigMetActiveren = false;
+    knoppen.forEach((k) => (k.disabled = false));
+  }
+}
+
+function openLicentiePaneel(focus = true) {
+  const p = $("licentiePaneel");
+  p.hidden = false;
+  if (focus) $<HTMLInputElement>("licentieInputLos").focus();
+  p.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function initLicentie() {
+  $("activeerBtn").addEventListener("click", () => activeerSleutel("licentieInput"));
+  $("activeerBtnLos").addEventListener("click", () => activeerSleutel("licentieInputLos"));
+  for (const id of ["licentieInput", "licentieInputLos"]) {
+    $<HTMLInputElement>(id).addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        activeerSleutel(id);
+      }
+    });
+  }
+  $("licentieLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    if (!$("betaalkaart").hidden) {
+      $("betaalkaart").scrollIntoView({ behavior: "smooth", block: "center" });
+      $<HTMLInputElement>("licentieInput").focus();
+    } else {
+      openLicentiePaneel();
+    }
+  });
+  $("wisPasBtn").addEventListener("click", () => {
+    pas = null;
+    wisPas();
+    verbergLicentieMeldingen();
+    $<HTMLInputElement>("licentieInput").value = "";
+    $<HTMLInputElement>("licentieInputLos").value = "";
+    render();
+    setStatus("Licentiesleutel gewist.");
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("checkout") === "success") {
+    openLicentiePaneel(true);
+    toonLicentieMelding("Bedankt voor je aankoop. Vul hieronder de licentiesleutel in die je per e-mail hebt ontvangen.", "ok");
+  }
+
+  controleerOpgeslagenPas()
+    .then((p) => {
+      pas = p;
+      render();
+    })
+    .catch(() => {
+      /* stille hervalidatie mag de app nooit breken */
+    });
 }
 
 function init() {
@@ -236,9 +365,18 @@ function init() {
     render();
   });
 
-  $("xlsxBtn").addEventListener("click", () => download(maakXlsx(facturen, fouten), `PeppolOverzicht_${vandaag()}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
-  $("csvBtn").addEventListener("click", () => download(csvBytes(facturen, fouten), `PeppolOverzicht_${vandaag()}.csv`, "text/csv;charset=utf-8"));
-  $("zipBtn").addEventListener("click", async () => {
+  const bewaak = (fn: () => void | Promise<void>) => async () => {
+    if (exportGeblokkeerd()) {
+      $("betaalkaart").hidden = false;
+      $("betaalkaart").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    await fn();
+  };
+
+  $("xlsxBtn").addEventListener("click", bewaak(() => download(maakXlsx(facturen, fouten), `PeppolOverzicht_${vandaag()}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")));
+  $("csvBtn").addEventListener("click", bewaak(() => download(csvBytes(facturen, fouten), `PeppolOverzicht_${vandaag()}.csv`, "text/csv;charset=utf-8")));
+  $("zipBtn").addEventListener("click", bewaak(async () => {
     setStatus("PDF-bundel maken…");
     try {
       const { bytes, items } = await maakPdfBundelZip(facturen);
@@ -248,13 +386,10 @@ function init() {
     } catch (e) {
       setStatus("PDF-bundel mislukt: " + (e as Error).message);
     }
-  });
+  }));
 
-  if (freemium.enabled) {
-    const n = $("limitNotice");
-    n.hidden = false;
-    n.textContent = `Gratis versie actief: maximaal ${freemium.limit} bestanden per bundel.`;
-  }
+  initLicentie();
+  renderPas();
 }
 
 init();

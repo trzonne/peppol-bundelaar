@@ -67,3 +67,29 @@ footer { padding-bottom: 24px; }
   .dropzone .btn { width: auto; }
   .privacy { border-radius: 10px; }
 }
+
+/* Licentie en betaalkaart */
+.pas-badge { display: inline-block; margin: 10px 0 0; padding: 4px 12px; background: rgba(255,255,255,0.14); border-radius: 999px; font-size: 0.9rem; }
+.pas-badge[hidden] { display: none; }
+.link-btn { background: none; border: none; padding: 0; margin-left: 8px; font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; color: var(--accent); }
+.link-btn-licht { color: #fff; opacity: 0.85; }
+.licentie-link { margin: 12px 0 0; font-size: 0.9rem; }
+.licentie-link a { color: var(--muted); }
+.licentie-link[hidden] { display: none; }
+.betaalkaart { margin-top: 18px; padding: 16px; border: 1px solid #c9d8e8; border-radius: var(--radius); background: #f7fafd; }
+.betaalkaart h3 { margin-top: 0; }
+.betaalkaart p { margin: 0 0 8px; }
+.licentie-form { margin-top: 14px; }
+.licentie-form label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
+.licentie-rij { display: flex; flex-wrap: wrap; gap: 8px; }
+.licentie-rij input { flex: 1 1 240px; min-width: 0; padding: 9px 10px; border: 1px solid #b8c4d1; border-radius: 8px; font: inherit; }
+.licentie-melding { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; font-size: 0.92rem; }
+.melding-ok { background: #e9f5ec; border: 1px solid #b5dcbd; }
+.melding-fout { background: var(--fout-bg); border: 1px solid #e6b8b0; color: var(--fout); }
+.faq details { border-top: 1px solid var(--line); padding: 10px 0; }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq details p { margin: 8px 0 0; color: var(--muted); }
+.seo-links { margin-bottom: 8px; font-size: 0.9rem; }
+.seo-links a { color: var(--muted); }
+

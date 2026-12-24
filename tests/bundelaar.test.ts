@@ -240,12 +240,12 @@ describe("PDF-bundel", () => {
 });
 
 describe("freemium", () => {
-  it("MVP: FREEMIUM_ENABLED=false, FREE_FILE_LIMIT=3", () => {
-    expect(FREEMIUM_ENABLED).toBe(false);
+  it("Stap 4: FREEMIUM_ENABLED=true, FREE_FILE_LIMIT=3", () => {
+    expect(FREEMIUM_ENABLED).toBe(true);
     expect(FREE_FILE_LIMIT).toBe(3);
     const s = resolveFreemium("");
-    expect(s.enabled).toBe(false);
-    expect(applyFileLimit([1, 2, 3, 4, 5], s).accepted).toHaveLength(5);
+    expect(s.enabled).toBe(true);
+    expect(applyFileLimit([1, 2, 3], s).accepted).toHaveLength(3);
   });
 
   it("?demoLimit=1 activeert limiet van 3", () => {
@@ -254,6 +254,6 @@ describe("freemium", () => {
     const r = applyFileLimit(["a", "b", "c", "d", "e"], s);
     expect(r.accepted).toEqual(["a", "b", "c"]);
     expect(r.skipped).toEqual(["d", "e"]);
-    expect(resolveFreemium("?demoLimit=0").enabled).toBe(false);
+    expect(resolveFreemium("?demoLimit=0").enabled).toBe(true);
   });
 });

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="Zet Peppol- en UBL-XML-facturen om naar een leesbaar Excel-overzicht. 100% lokaal in je browser, zonder upload, installatie of account." />
+    <link rel="canonical" href="https://trzonne.github.io/peppol-bundelaar/peppol-xml-naar-excel/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="nl_BE" />
+    <meta property="og:url" content="https://trzonne.github.io/peppol-bundelaar/peppol-xml-naar-excel/" />
+    <meta property="og:title" content="Peppol XML naar Excel omzetten (100% lokaal in je browser)" />
+    <meta property="og:description" content="Zet Peppol- en UBL-XML-facturen om naar een leesbaar Excel-overzicht. 100% lokaal in je browser, zonder upload, installatie of account." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧾</text></svg>" />
+    <title>Peppol XML naar Excel omzetten (100% lokaal in je browser)</title>
+    <style>
+      :root { --bg:#f6f7f9; --card:#fff; --text:#1d2430; --muted:#5d6775; --line:#e1e5ea; --accent:#1f4e79; --accent-2:#e8f0f8; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; }
+      body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.6; color: var(--text); background: var(--bg); }
+      .wrap { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 16px; }
+      .top { background: var(--accent); color: #fff; padding: 22px 0 18px; }
+      .top h1 { margin: 0 0 6px; font-size: 1.6rem; line-height: 1.3; }
+      .top p { margin: 0; opacity: 0.92; }
+      .terug { display: inline-block; color: #fff; opacity: 0.85; font-size: 0.9rem; margin-bottom: 8px; }
+      main { padding-top: 16px; padding-bottom: 16px; }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin: 0 0 16px; }
+      h2 { margin: 0 0 10px; font-size: 1.2rem; }
+      p { margin: 0 0 10px; }
+      ol, ul { margin: 0 0 10px; padding-left: 22px; }
+      code { background: #eef1f4; padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+      .muted { color: var(--muted); }
+      .btn { display: inline-block; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 8px; font: inherit; font-weight: 600; text-decoration: none; }
+      .cta { background: var(--accent-2); border-color: #c9d8e8; text-align: center; }
+      table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+      th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+      th { background: #f3f6f9; }
+      .tablewrap { overflow-x: auto; }
+      footer { padding-bottom: 24px; font-size: 0.9rem; }
+      footer a { color: var(--muted); }
+      @media (max-width: 480px) { .top h1 { font-size: 1.3rem; } .card { padding: 14px; } .btn { display: block; } }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="terug" href="../">← Terug naar de bundelaar</a>
+        <h1>Peppol XML naar Excel omzetten (100% lokaal in je browser)</h1>
+        <p>Van onleesbare XML-code naar een nette lijst met datum, leverancier, btw en bedragen.</p>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="card">
+        <h2>Waarom ziet een Peppol-factuur er zo uit?</h2>
+        <p>Een Peppol- of UBL-factuur is een XML-bestand: gestructureerde tekst met tags, bedoeld voor boekhoudsoftware en niet om zelf te lezen. Dubbelklik je erop, dan zie je vooral codes. Voor je administratie of je boekhouder wil je meestal een gewone lijst die je in Excel kunt openen, sorteren en optellen.</p>
+        <p>De Kwartaalbundelaar leest die XML-bestanden uit en zet ze om naar één overzicht met per factuur:</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Veld</th><th>Wat het is</th></tr></thead>
+          <tbody>
+            <tr><td>Datum</td><td>De factuurdatum</td></tr>
+            <tr><td>Type</td><td>Factuur of creditnota (creditnota's tellen negatief mee)</td></tr>
+            <tr><td>Factuurnummer</td><td>Het nummer van de leverancier</td></tr>
+            <tr><td>Leverancier en btw-nummer</td><td>Naam en btw-nummer van de leverancier</td></tr>
+            <tr><td>Netto, btw, totaal</td><td>Bedragen exclusief btw, het btw-bedrag en het totaal inclusief btw</td></tr>
+            <tr><td>Valuta</td><td>Bijvoorbeeld EUR</td></tr>
+            <tr><td>Bestandsnaam</td><td>Het originele XML-bestand, zodat je het kunt terugvinden</td></tr>
+          </tbody>
+        </table></div>
+        <p>Daarnaast krijg je totalen en een btw-samenvatting per tarief.</p>
+      </section>
+      <section class="card">
+        <h2>In 3 stappen van XML naar Excel</h2>
+        <ol>
+          <li>Open de bundelaar en sleep je <code>.xml</code>-bestanden (of een <code>.zip</code> met XML's) in het vak, of kies ze via de knop.</li>
+          <li>Controleer het overzicht op het scherm. Ongeldige bestanden worden apart gemeld en breken de rest niet.</li>
+          <li>Klik op <strong>Excel (.xlsx)</strong> of <strong>CSV (.csv)</strong> om het overzicht te downloaden.</li>
+        </ol>
+      </section>
+      <section class="card">
+        <h2>Privacy</h2>
+        <p class="muted">Alles gebeurt lokaal in je eigen browser. Je facturen worden niet geüpload, er is geen account nodig en er worden geen cookies of trackers gebruikt.</p>
+      </section>
+      <section class="card cta">
+        <p><strong>Probeer het zelf:</strong> tot 3 facturen per bundel gratis, 100% lokaal in je browser.</p>
+        <a class="btn" href="https://trzonne.github.io/peppol-bundelaar/">Open de Peppol &amp; UBL Kwartaalbundelaar</a>
+      </section>
+    </main>
+    <footer class="wrap muted">
+      <a href="../">Peppol &amp; UBL Kwartaalbundelaar</a> ·
+      <a href="../peppol-xml-naar-excel/">Peppol XML naar Excel</a> ·
+      <a href="../peppol-pdf-uitpakken/">PDF uit Peppol-XML uitpakken</a> ·
+      <a href="../ubl-kwartaaloverzicht-boekhouder/">Kwartaaloverzicht voor je boekhouder</a>
+    </footer>
+  </body>
+</html>
