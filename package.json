@@ -1,0 +1,26 @@
+{
+  "name": "peppol-bundelaar",
+  "version": "1.0.0-mvp",
+  "private": true,
+  "type": "module",
+  "description": "UBL/Peppol Kwartaalbundelaar - 100% client-side statische web-app",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "samples": "node scripts/make-samples.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "jszip": "^3.10.2",
+    "pdf-lib": "^1.17.1",
+    "xlsx": "^0.18.5"
+  }
+}

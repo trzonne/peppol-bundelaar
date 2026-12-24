@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="Bundel een heel kwartaal aan Peppol/UBL-facturen lokaal in je browser tot Excel, CSV en een PDF-ZIP. 100% lokaal, geen uploads." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧾</text></svg>" />
+    <title>UBL/Peppol Kwartaalbundelaar</title>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <h1>UBL/Peppol Kwartaalbundelaar</h1>
+        <p class="tagline">Een heel kwartaal aan e-facturen in één overzicht en één PDF-bundel.</p>
+        <p class="privacy" id="privacy">🔒 100% lokaal in je browser — je facturen verlaten nooit je toestel.</p>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="card uitleg" aria-labelledby="uitleg-titel">
+        <h2 id="uitleg-titel">Hoe werkt het?</h2>
+        <ol>
+          <li>Sleep je UBL 2.1 / Peppol BIS 3.0-facturen (losse <code>.xml</code>-bestanden of een <code>.zip</code> met XML's) in het vak hieronder, of kies ze via de knop.</li>
+          <li>De app leest datum, nummer, leverancier, btw-nummer, bedragen en btw-tarieven uit. Creditnota's tellen negatief mee.</li>
+          <li>Download het boekhoudoverzicht als <strong>Excel</strong> of <strong>CSV</strong>, en alle facturen als <strong>PDF-bundel (ZIP)</strong> met uniforme namen <code>JJJJ-MM-DD_Leverancier_Bedrag.pdf</code>.</li>
+        </ol>
+        <p class="muted">Werkt voor Belgische en Nederlandse facturen. Ongeldige bestanden worden apart gemeld en breken de rest niet.</p>
+      </section>
+
+      <section class="card" aria-labelledby="invoer-titel">
+        <h2 id="invoer-titel">1. Facturen toevoegen</h2>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Bestanden slepen of kiezen">
+          <p class="dz-main">Sleep hier je <strong>.xml</strong>- of <strong>.zip</strong>-bestanden</p>
+          <p class="muted">of</p>
+          <label class="btn" for="fileInput">Bestanden kiezen</label>
+          <input id="fileInput" type="file" accept=".xml,.zip,application/xml,text/xml,application/zip" multiple hidden />
+        </div>
+        <div class="row">
+          <button id="demoBtn" class="btn btn-secondary" type="button">Laad 5 voorbeeldfacturen</button>
+          <button id="resetBtn" class="btn btn-ghost" type="button" hidden>Wissen</button>
+        </div>
+        <p id="limitNotice" class="notice" hidden></p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="resultaat" class="card" aria-labelledby="resultaat-titel" hidden>
+        <h2 id="resultaat-titel">2. Resultaat</h2>
+        <div id="samenvatting" class="stats"></div>
+
+        <div class="tablewrap">
+          <table id="tabel">
+            <thead>
+              <tr>
+                <th>Datum</th><th>Type</th><th>Factuurnummer</th><th>Leverancier</th><th>Btw-nummer</th>
+                <th class="num">Netto</th><th class="num">Btw</th><th class="num">Totaal</th><th>Valuta</th><th>PDF</th><th>Bestand</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+
+        <div id="btwblok"></div>
+
+        <div id="foutblok" hidden>
+          <h3>Foutenoverzicht</h3>
+          <ul id="foutlijst" class="fouten"></ul>
+        </div>
+
+        <h3>3. Downloaden</h3>
+        <div class="row">
+          <button id="xlsxBtn" class="btn" type="button">Excel (.xlsx)</button>
+          <button id="csvBtn" class="btn" type="button">CSV (.csv)</button>
+          <button id="zipBtn" class="btn" type="button">PDF-bundel (.zip)</button>
+        </div>
+      </section>
+
+      <section class="card disclaimer" aria-labelledby="disc-titel">
+        <h2 id="disc-titel">Disclaimer</h2>
+        <p>Deze tool zet je e-facturen om naar een overzicht en PDF-bundel. Ze is een hulpmiddel en geen boekhoud- of fiscaal advies. Controleer de totalen en de btw-samenvatting altijd zelf of met je boekhouder vóór je een btw-aangifte indient. Er worden geen gegevens opgeslagen of verzonden; na het sluiten van de pagina is alles weg.</p>
+      </section>
+    </main>
+
+    <footer class="wrap muted"><small>UBL/Peppol Kwartaalbundelaar · MVP · verwerking uitsluitend in de browser</small></footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
