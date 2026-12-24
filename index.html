@@ -4,18 +4,64 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="description" content="Bundel een heel kwartaal aan Peppol/UBL-facturen lokaal in je browser tot Excel, CSV en een PDF-ZIP. 100% lokaal, geen uploads." />
+    <meta name="description" content="Zet Peppol- en UBL-XML-facturen direct om naar één Excel-overzicht en losse PDF's voor je boekhouder. 100% lokaal in je browser, zonder upload of account." />
+    <link rel="canonical" href="https://trzonne.github.io/peppol-bundelaar/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="nl_BE" />
+    <meta property="og:locale:alternate" content="nl_NL" />
+    <meta property="og:url" content="https://trzonne.github.io/peppol-bundelaar/" />
+    <meta property="og:title" content="Peppol &amp; UBL Facturen Bundelen naar Excel en PDF" />
+    <meta property="og:description" content="Maak in één keer een kwartaaloverzicht (Excel/CSV) en pak alle ingesloten PDF's uit je Peppol- en UBL-XML-facturen. 100% lokaal in je browser." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧾</text></svg>" />
-    <title>UBL/Peppol Kwartaalbundelaar</title>
-    <script type="module" crossorigin src="./assets/index-USphRfJG.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Bx9m3st0.css">
+    <title>Peppol &amp; UBL Facturen Bundelen naar Excel/PDF | 100% Lokaal</title>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Hoe zet ik Peppol XML-facturen om naar Excel?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Sleep één of meerdere Peppol- of UBL-XML-bestanden in de bundelaar. De tool leest factuurdatum, leverancier, btw-bedrag en totaalbedrag direct uit en maakt een overzicht dat je als Excel/CSV kunt downloaden." }
+        },
+        {
+          "@type": "Question",
+          "name": "Hoe pak ik de PDF uit een Peppol- of UBL-factuur?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Veel Peppol-facturen bevatten een ingesloten PDF (base64 in de XML). De bundelaar herkent die bijlage automatisch en pakt alle PDF's in één keer netjes hernoemd uit." }
+        },
+        {
+          "@type": "Question",
+          "name": "Hoe lever ik mijn e-facturen per kwartaal aan bij mijn boekhouder in België of Nederland?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Selecteer alle ontvangen XML-facturen van het kwartaal. Je krijgt één gebundeld overzicht voor de btw-aangifte én een map/zip met de losse PDF's en XML's, klaar om door te sturen." }
+        },
+        {
+          "@type": "Question",
+          "name": "Worden mijn facturen geüpload naar een server?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Nee. De verwerking gebeurt volledig lokaal in je eigen browser. Je factuurgegevens verlaten je computer niet en je hebt geen account nodig." }
+        },
+        {
+          "@type": "Question",
+          "name": "Welke bestandsformaten werken met deze tool?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Standaard Peppol BIS Billing 3.0 en UBL 2.1 XML-facturen (inclusief creditnota's), zoals gebruikt door Belgische en Nederlandse leveranciers en boekhoudpakketten." }
+        },
+        {
+          "@type": "Question",
+          "name": "Wat is gratis en wat kost een volledig kwartaal bundelen?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Tot 3 facturen per keer test je gratis. Wil je een heel kwartaal in één keer bundelen, dan betaal je eenmalig €4,99 of €14,99 per jaar." }
+        }
+      ]
+    }
+    </script>
+    <script type="module" crossorigin src="./assets/index-CsNaIQ0L.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-JMcMBNfP.css">
   </head>
   <body>
     <header class="top">
       <div class="wrap">
-        <h1>UBL/Peppol Kwartaalbundelaar</h1>
-        <p class="tagline">Een heel kwartaal aan e-facturen in één overzicht en één PDF-bundel.</p>
+        <h1>Peppol- en UBL-facturen bundelen voor je boekhouder</h1>
+        <p class="tagline">Sleep je XML-bestanden in de browser en download één Excel-overzicht plus alle ingesloten PDF's. Alles blijft op je eigen apparaat.</p>
         <p class="privacy" id="privacy">🔒 100% lokaal in je browser — je facturen verlaten nooit je toestel.</p>
+        <p id="pasBadge" class="pas-badge" hidden><span id="pasTekst"></span> <button id="wisPasBtn" class="link-btn link-btn-licht" type="button">Sleutel wissen</button></p>
       </div>
     </header>
 
@@ -27,7 +73,7 @@
           <li>De app leest datum, nummer, leverancier, btw-nummer, bedragen en btw-tarieven uit. Creditnota's tellen negatief mee.</li>
           <li>Download het boekhoudoverzicht als <strong>Excel</strong> of <strong>CSV</strong>, en alle facturen als <strong>PDF-bundel (ZIP)</strong> met uniforme namen <code>JJJJ-MM-DD_Leverancier_Bedrag.pdf</code>.</li>
         </ol>
-        <p class="muted">Werkt voor Belgische en Nederlandse facturen. Ongeldige bestanden worden apart gemeld en breken de rest niet.</p>
+        <p class="muted">Werkt voor Belgische en Nederlandse facturen. Ongeldige bestanden worden apart gemeld en breken de rest niet. Tot 3 facturen per bundel is gratis.</p>
       </section>
 
       <section class="card" aria-labelledby="invoer-titel">
@@ -44,6 +90,19 @@
         </div>
         <p id="limitNotice" class="notice" hidden></p>
         <p id="status" class="status" role="status" aria-live="polite"></p>
+        <p id="licentieLinkWrap" class="licentie-link"><a href="#licentiePaneel" id="licentieLink">Heb je al een licentiesleutel?</a></p>
+      </section>
+
+      <section id="licentiePaneel" class="card licentie-paneel" aria-labelledby="licentie-los-titel" hidden>
+        <h2 id="licentie-los-titel">Licentiesleutel activeren</h2>
+        <div class="licentie-form">
+          <label for="licentieInputLos">Licentiesleutel</label>
+          <div class="licentie-rij">
+            <input id="licentieInputLos" type="text" autocomplete="off" spellcheck="false" placeholder="PEPPOL-7D-... of PEPPOL-1Y-..." />
+            <button id="activeerBtnLos" class="btn activeer-btn" type="button">Activeer sleutel</button>
+          </div>
+        </div>
+        <p id="licentieMeldingLos" class="licentie-melding" role="status" aria-live="polite" hidden></p>
       </section>
 
       <section id="resultaat" class="card" aria-labelledby="resultaat-titel" hidden>
@@ -76,14 +135,67 @@
           <button id="csvBtn" class="btn" type="button">CSV (.csv)</button>
           <button id="zipBtn" class="btn" type="button">PDF-bundel (.zip)</button>
         </div>
+
+        <div id="betaalkaart" class="betaalkaart" aria-labelledby="betaal-titel" hidden>
+          <h3 id="betaal-titel">Heel kwartaal bundelen</h3>
+          <p id="betaalMelding">Tot 3 facturen bundel je gratis om te testen. Een heel kwartaal in één keer verwerken kost €4,99 per bundel of €14,99 per jaar.</p>
+          <p id="betaalGerust" class="muted">100% lokaal in je browser — je facturen worden niet geüpload en je hebt geen account nodig.</p>
+          <div class="row">
+            <a id="koopKwartaal" class="btn" href="https://buy.polar.sh/polar_cl_GxDJG6nLDmd8uLwW5xMnDr0DpItIPlNx5qPVD2Vk4mw" target="_blank" rel="noopener noreferrer">Heel kwartaal bundelen (€4,99)</a>
+            <a id="koopJaar" class="btn btn-secondary" href="https://buy.polar.sh/polar_cl_8AJujZgqm43CYJbbfEG2mdJyMovbQZTdl0C614I3Hp3" target="_blank" rel="noopener noreferrer">Jaartoegang (€14,99/jaar)</a>
+          </div>
+          <div class="licentie-form">
+            <label for="licentieInput">Licentiesleutel</label>
+            <div class="licentie-rij">
+              <input id="licentieInput" type="text" autocomplete="off" spellcheck="false" placeholder="PEPPOL-7D-... of PEPPOL-1Y-..." />
+              <button id="activeerBtn" class="btn activeer-btn" type="button">Activeer sleutel</button>
+            </div>
+          </div>
+          <p id="licentieMelding" class="licentie-melding" role="status" aria-live="polite" hidden></p>
+        </div>
+      </section>
+
+      <section class="card faq" aria-labelledby="faq-titel">
+        <h2 id="faq-titel">Veelgestelde vragen</h2>
+        <details>
+          <summary>Hoe zet ik Peppol XML-facturen om naar Excel?</summary>
+          <p>Sleep één of meerdere Peppol- of UBL-XML-bestanden in de bundelaar. De tool leest factuurdatum, leverancier, btw-bedrag en totaalbedrag direct uit en maakt een overzicht dat je als Excel/CSV kunt downloaden.</p>
+        </details>
+        <details>
+          <summary>Hoe pak ik de PDF uit een Peppol- of UBL-factuur?</summary>
+          <p>Veel Peppol-facturen bevatten een ingesloten PDF (base64 in de XML). De bundelaar herkent die bijlage automatisch en pakt alle PDF's in één keer netjes hernoemd uit.</p>
+        </details>
+        <details>
+          <summary>Hoe lever ik mijn e-facturen per kwartaal aan bij mijn boekhouder in België of Nederland?</summary>
+          <p>Selecteer alle ontvangen XML-facturen van het kwartaal. Je krijgt één gebundeld overzicht voor de btw-aangifte én een map/zip met de losse PDF's en XML's, klaar om door te sturen.</p>
+        </details>
+        <details>
+          <summary>Worden mijn facturen geüpload naar een server?</summary>
+          <p>Nee. De verwerking gebeurt volledig lokaal in je eigen browser. Je factuurgegevens verlaten je computer niet en je hebt geen account nodig.</p>
+        </details>
+        <details>
+          <summary>Welke bestandsformaten werken met deze tool?</summary>
+          <p>Standaard Peppol BIS Billing 3.0 en UBL 2.1 XML-facturen (inclusief creditnota's), zoals gebruikt door Belgische en Nederlandse leveranciers en boekhoudpakketten.</p>
+        </details>
+        <details>
+          <summary>Wat is gratis en wat kost een volledig kwartaal bundelen?</summary>
+          <p>Tot 3 facturen per keer test je gratis. Wil je een heel kwartaal in één keer bundelen, dan betaal je eenmalig €4,99 of €14,99 per jaar.</p>
+        </details>
       </section>
 
       <section class="card disclaimer" aria-labelledby="disc-titel">
         <h2 id="disc-titel">Disclaimer</h2>
-        <p>Deze tool zet je e-facturen om naar een overzicht en PDF-bundel. Ze is een hulpmiddel en geen boekhoud- of fiscaal advies. Controleer de totalen en de btw-samenvatting altijd zelf of met je boekhouder vóór je een btw-aangifte indient. Er worden geen gegevens opgeslagen of verzonden; na het sluiten van de pagina is alles weg.</p>
+        <p>Deze tool zet je e-facturen om naar een overzicht en PDF-bundel. Ze is een hulpmiddel en geen boekhoud- of fiscaal advies. Controleer de totalen en de btw-samenvatting altijd zelf of met je boekhouder vóór je een btw-aangifte indient. Je facturen worden niet opgeslagen of geüpload; na het sluiten van de pagina is alles weg. Alleen bij het activeren van een licentiesleutel wordt die sleutel gecontroleerd bij de betaalprovider.</p>
       </section>
     </main>
 
-    <footer class="wrap muted"><small>UBL/Peppol Kwartaalbundelaar · MVP · verwerking uitsluitend in de browser</small></footer>
+    <footer class="wrap muted">
+      <nav class="seo-links" aria-label="Meer uitleg">
+        <a href="./peppol-xml-naar-excel/">Peppol XML naar Excel</a> ·
+        <a href="./peppol-pdf-uitpakken/">PDF uit Peppol-XML uitpakken</a> ·
+        <a href="./ubl-kwartaaloverzicht-boekhouder/">Kwartaaloverzicht voor je boekhouder</a>
+      </nav>
+      <small>UBL/Peppol Kwartaalbundelaar · verwerking uitsluitend in de browser</small>
+    </footer>
   </body>
 </html>
